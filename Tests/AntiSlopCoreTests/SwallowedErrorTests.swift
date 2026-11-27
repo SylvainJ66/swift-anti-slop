@@ -44,4 +44,22 @@ import Testing
         Finding(rule: .swallowedError, line: 4, column: 5, message: "The catch block only returns a default value")
       ])
   }
+
+  @Test(
+    "a try? that falls back to a default value should be reported as a swallowed error",
+    arguments: ["nil", "[]", "[:]", "\"\"", "false", "0"]
+  )
+  func aTryQuestionMarkThatFallsBackToADefaultValueShouldBeReportedAsASwallowedError(defaultValue: String) {
+    let source = """
+      let value = try? load() ?? \(defaultValue)
+
+      """
+
+    let findings = lint(source: source)
+
+    #expect(
+      findings == [
+        Finding(rule: .swallowedError, line: 1, column: 13, message: "The try? falls back to a default value")
+      ])
+  }
 }

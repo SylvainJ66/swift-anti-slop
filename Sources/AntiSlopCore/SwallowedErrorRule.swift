@@ -17,11 +17,14 @@ struct SwallowedErrorRule: Rule {
     }
 
     override func visit(_ node: CatchClauseSyntax) -> SyntaxVisitorContinueKind {
-      let location = node.catchKeyword.startLocation(converter: locations)
-      findings.append(
-        Finding(
-          rule: .swallowedError, line: location.line, column: location.column,
-          message: message(for: node)))
+      report(at: node.catchKeyword, message: message(for: node))
+      return .visitChildren
+    }
+
+    override func visit(_ node: TryExprSyntax) -> SyntaxVisitorContinueKind {
+      if let sequence = node.expression.as(SequenceExprSyntax.self), sequence.fallsBackToDefaultValue {
+        report(at: node.tryKeyword, message: "The try? falls back to a default value")
+      }
       return .visitChildren
     }
 
@@ -33,5 +36,17 @@ struct SwallowedErrorRule: Rule {
       }
       return "The catch block only prints the error"
     }
+
+    private func report(at token: TokenSyntax, message: String) {
+      let location = token.startLocation(converter: locations)
+      findings.append(
+        Finding(rule: .swallowedError, line: location.line, column: location.column, message: message))
+    }
+  }
+}
+
+extension SequenceExprSyntax {
+  fileprivate var fallsBackToDefaultValue: Bool {
+    elements.last?.isDefaultValue ?? false
   }
 }
