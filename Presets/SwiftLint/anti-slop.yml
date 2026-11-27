@@ -28,10 +28,12 @@ custom_rules:
     name: "Unsafe concurrency without SAFETY comment"
     regex: '(@unchecked\s+Sendable|nonisolated\(unsafe\))(?![^\n]*//\s*SAFETY)'
     message: "Explain why this is safe with a `// SAFETY:` comment on the same line."
+    excluded_match_kinds: [comment, comment.mark, doccomment, doccomment.field]
     severity: warning
 
   superseded_swiftui_api:
     name: "Superseded SwiftUI API"
     regex: '\bNavigationView\b|\bObservableObject\b|\.(foregroundColor|cornerRadius)\('
     message: "Use NavigationStack, @Observable, foregroundStyle or clipShape (iOS 17 / macOS 14+)."
+    excluded_match_kinds: [comment, comment.mark, doccomment, doccomment.field]
     severity: warning

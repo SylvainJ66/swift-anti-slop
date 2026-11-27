@@ -141,6 +141,24 @@ import Testing
     #expect(findings == [Finding(rule: "unused_parameter", line: 1)])
   }
 
+  @Test(
+    "a superseded SwiftUI API or an unsafe concurrency construct named in a comment should not be reported",
+    arguments: [
+      "// NavigationView is replaced by NavigationStack\n",
+      "// ObservableObject is replaced by @Observable\n",
+      "// .foregroundColor(.red) is replaced by foregroundStyle\n",
+      "// never mark a type @unchecked Sendable\n",
+      "// avoid nonisolated(unsafe)\n",
+    ]
+  )
+  func aSupersededSwiftUIAPIOrAnUnsafeConcurrencyConstructNamedInACommentShouldNotBeReported(
+    source: String
+  ) throws {
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings.isEmpty)
+  }
+
   @Test("idiomatic Swift without slop should produce no finding")
   func idiomaticSwiftWithoutSlopShouldProduceNoFinding() throws {
     let source = """
