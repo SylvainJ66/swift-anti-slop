@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
   name: "swift-anti-slop",
+  platforms: [.macOS(.v13)],
   products: [
     .library(name: "AntiSlopCore", targets: ["AntiSlopCore"])
   ],
