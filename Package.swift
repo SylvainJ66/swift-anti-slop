@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-  name: "AntiSlop",
+  name: "swift-anti-slop",
   products: [
-    .library(name: "AntiSlop", targets: ["AntiSlop"])
+    .library(name: "AntiSlopCore", targets: ["AntiSlopCore"])
   ],
   targets: [
-    .target(name: "AntiSlop"),
-    .testTarget(name: "AntiSlopTests", dependencies: ["AntiSlop"]),
+    .target(name: "AntiSlopCore"),
+    .testTarget(name: "AntiSlopCoreTests", dependencies: ["AntiSlopCore"]),
   ]
 )
