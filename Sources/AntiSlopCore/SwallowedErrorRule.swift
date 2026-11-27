@@ -21,8 +21,17 @@ struct SwallowedErrorRule: Rule {
       findings.append(
         Finding(
           rule: .swallowedError, line: location.line, column: location.column,
-          message: "The catch block only prints the error"))
+          message: message(for: node)))
       return .visitChildren
+    }
+
+    private func message(for clause: CatchClauseSyntax) -> String {
+      if let returned = clause.body.statements.first?.item.as(ReturnStmtSyntax.self)?.expression,
+        returned.isDefaultValue
+      {
+        return "The catch block only returns a default value"
+      }
+      return "The catch block only prints the error"
     }
   }
 }
