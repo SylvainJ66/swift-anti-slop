@@ -12,4 +12,13 @@ import Testing
 
     #expect(findings == [Finding(rule: "debug_leftover", line: 3)])
   }
+
+  @Test("a print inside a comment or a string literal should not be reported")
+  func aPrintInsideACommentOrAStringLiteralShouldNotBeReported() throws {
+    let source = "// print(\"x\")\nlet text = \"print(1)\"\n"
+
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings.isEmpty)
+  }
 }

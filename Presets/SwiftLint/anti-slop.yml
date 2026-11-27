@@ -5,4 +5,5 @@ custom_rules:
     name: "Debug leftover"
     regex: '(?<![.\w])(print|debugPrint|dump|NSLog)\('
     message: "Remove the debug call; use a logger if the output matters."
+    match_kinds: identifier
     severity: warning
