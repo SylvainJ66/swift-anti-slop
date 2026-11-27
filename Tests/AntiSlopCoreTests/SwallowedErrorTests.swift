@@ -62,4 +62,24 @@ import Testing
         Finding(rule: .swallowedError, line: 1, column: 13, message: "The try? falls back to a default value")
       ])
   }
+
+  @Test(
+    "a catch block that handles the error should not be reported",
+    arguments: [
+      "do {\n  try work()\n} catch {\n  recover(error)\n}\n",
+      "do {\n  try work()\n} catch {\n  print(error)\n  throw error\n}\n",
+      "func load() -> Int? {\n  do {\n    return try work()\n  } catch {\n    return fallback\n  }\n}\n",
+      "func load() -> Int? {\n  do {\n    return try work()\n  } catch {\n    return\n  }\n}\n",
+      "let value = try? load() ?? fallback\n",
+      "let value = try? load()\n",
+      "let value = try load() ?? 0\n",
+      "let value = try? load() + 0\n",
+      "let value = 1 ?? 0\n",
+    ]
+  )
+  func aCatchBlockThatHandlesTheErrorShouldNotBeReported(source: String) {
+    let findings = lint(source: source)
+
+    #expect(findings.isEmpty)
+  }
 }
