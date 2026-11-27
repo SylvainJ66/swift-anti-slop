@@ -1,0 +1,8 @@
+executable: /usr/bin/swift
+arguments:
+- test
+exclude:
+- Tests
+- .build
+excludeCalls: []
+coverageThreshold: 0
