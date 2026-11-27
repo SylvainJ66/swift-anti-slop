@@ -88,4 +88,18 @@ import Testing
 
     #expect(findings.isEmpty)
   }
+
+  @Test(
+    "a comment that starts with a decimal number or a number range should not be reported as a step-numbered comment",
+    arguments: [
+      "// 3.5 seconds before the server gives up\nlet timeout = 3.5\n",
+      "// 2.0 API keeps the old name\nlet name = legacyName\n",
+      "// 1-2 retries are enough\nlet retries = 2\n",
+    ]
+  )
+  func aCommentThatStartsWithADecimalNumberOrANumberRangeShouldNotBeReportedAsAStepNumberedComment(source: String) {
+    let findings = lint(source: source)
+
+    #expect(findings.isEmpty)
+  }
 }

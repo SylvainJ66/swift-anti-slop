@@ -60,7 +60,7 @@ struct NarrativeCommentRule: Rule {
 
 extension String {
   fileprivate var isStepNumbered: Bool {
-    dropFirst(2).prefixMatch(of: /\s*(?:step\s*)?\d+\s*[.):-]/.ignoresCase()) != nil
+    dropFirst(2).prefixMatch(of: /\s*(?:step\s*)?\d+\s*[.):-](?!\d)/.ignoresCase()) != nil
   }
 
   fileprivate var isAnnotation: Bool {
