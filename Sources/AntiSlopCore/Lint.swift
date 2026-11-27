@@ -10,7 +10,8 @@ let rules: [any Rule] = [SwallowedErrorRule(), NarrativeCommentRule(), GCDInAsyn
 public func lint(source: String) -> [Finding] {
   let tree = Parser.parse(source: source)
   let locations = SourceLocationConverter(fileName: "", tree: tree)
-  return rules
+  return
+    rules
     .flatMap { $0.findings(in: tree, locations: locations) }
     .sorted { ($0.line, $0.column) < ($1.line, $1.column) }
 }

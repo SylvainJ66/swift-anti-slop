@@ -25,7 +25,7 @@ enum CLIRunner {
     try process.run()
     let data = output.fileHandleForReading.readDataToEndOfFile()
     process.waitUntilExit()
-    return CLIResult(output: String(decoding: data, as: UTF8.self), status: process.terminationStatus)
+    return CLIResult(output: String(bytes: data, encoding: .utf8) ?? "", status: process.terminationStatus)
   }
 
   static func withTemporaryDirectory<T>(_ body: (URL) throws -> T) throws -> T {

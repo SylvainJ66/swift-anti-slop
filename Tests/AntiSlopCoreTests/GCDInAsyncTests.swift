@@ -54,6 +54,7 @@ import Testing
       "func load() async {\n  DispatchQueue.main.setTarget(queue: queue)\n}\n",
       "func load() async {\n  Other.main.async { update() }\n}\n",
       "func load() async {\n  DispatchQueue.main\n}\n",
+      "func load() async {}\nDispatchQueue.main.async { update() }\n",
       "func load() {\n  Task {}\n  DispatchQueue.main.async { update() }\n}\n",
     ]
   )
