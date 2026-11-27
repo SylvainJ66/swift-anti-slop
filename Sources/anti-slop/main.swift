@@ -19,13 +19,21 @@ func swiftFiles(under path: String) -> [String] {
 }
 
 var foundSomething = false
+var failedToRead = false
 for argument in CommandLine.arguments.dropFirst() {
   for path in swiftFiles(under: argument) {
-    let source = try String(contentsOfFile: path, encoding: .utf8)
+    let source: String
+    do {
+      source = try String(contentsOfFile: path, encoding: .utf8)
+    } catch {
+      FileHandle.standardError.write(Data("\(path): error: \(error.localizedDescription)\n".utf8))
+      failedToRead = true
+      continue
+    }
     for finding in lint(source: source) {
       print("\(path):\(finding.line):\(finding.column): warning: \(finding.message) [\(finding.rule.rawValue)]")
       foundSomething = true
     }
   }
 }
-exit(foundSomething ? 1 : 0)
+exit(failedToRead ? 2 : foundSomething ? 1 : 0)

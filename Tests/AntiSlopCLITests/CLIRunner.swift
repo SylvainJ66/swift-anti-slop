@@ -3,6 +3,7 @@ import Foundation
 struct CLIResult: Equatable {
   let output: String
   let status: Int32
+  var errors = ""
 }
 
 enum CLIRunner {
@@ -21,11 +22,17 @@ enum CLIRunner {
     process.executableURL = executable
     process.arguments = arguments
     let output = Pipe()
+    let errors = Pipe()
     process.standardOutput = output
+    process.standardError = errors
     try process.run()
-    let data = output.fileHandleForReading.readDataToEndOfFile()
+    let outputData = output.fileHandleForReading.readDataToEndOfFile()
+    let errorData = errors.fileHandleForReading.readDataToEndOfFile()
     process.waitUntilExit()
-    return CLIResult(output: String(bytes: data, encoding: .utf8) ?? "", status: process.terminationStatus)
+    return CLIResult(
+      output: String(bytes: outputData, encoding: .utf8) ?? "",
+      status: process.terminationStatus,
+      errors: String(bytes: errorData, encoding: .utf8) ?? "")
   }
 
   static func withTemporaryDirectory<T>(_ body: (URL) throws -> T) throws -> T {

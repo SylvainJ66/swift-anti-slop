@@ -85,4 +85,24 @@ import Testing
           output: "dir/A.swift:1:13: warning: The try? falls back to a default value [swallowed_error]\n",
           status: 1))
   }
+
+  @Test("the command-line tool should report an unreadable path on standard error, lint the other paths, and exit with status 2")
+  func theCommandLineToolShouldReportAnUnreadablePathOnStandardErrorLintTheOtherPathsAndExitWithStatus2() throws {
+    let source = "let value = try? load() ?? 0\n"
+
+    let result = try CLIRunner.withTemporaryDirectory { directory in
+      let file = directory.appendingPathComponent("A.swift")
+      try source.write(to: file, atomically: true, encoding: .utf8)
+      let missing = directory.appendingPathComponent("Missing.swift")
+      let result = try CLIRunner.run(arguments: [missing.path, file.path])
+      return CLIResult(
+        output: result.output.replacingOccurrences(of: directory.path, with: "dir"),
+        status: result.status,
+        errors: result.errors.replacingOccurrences(of: directory.path, with: "dir"))
+    }
+
+    #expect(result.output == "dir/A.swift:1:13: warning: The try? falls back to a default value [swallowed_error]\n")
+    #expect(result.status == 2)
+    #expect(result.errors.hasPrefix("dir/Missing.swift: error: "))
+  }
 }
