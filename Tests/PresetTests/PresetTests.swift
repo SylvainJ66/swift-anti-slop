@@ -127,6 +127,20 @@ import Testing
     #expect(findings == [Finding(rule: "superseded_swiftui_api", line: 1)])
   }
 
+  @Test("an unused function parameter should be reported")
+  func anUnusedFunctionParameterShouldBeReported() throws {
+    let source = """
+      func greet(name: String, times: Int) -> String {
+        "Hello \\(name)"
+      }
+
+      """
+
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings == [Finding(rule: "unused_parameter", line: 1)])
+  }
+
   @Test("idiomatic Swift without slop should produce no finding")
   func idiomaticSwiftWithoutSlopShouldProduceNoFinding() throws {
     let source = """
