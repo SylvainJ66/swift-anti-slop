@@ -26,8 +26,26 @@ struct GCDInAsyncRule: Rule {
       asyncContexts.removeLast()
     }
 
+    override func visit(_ node: InitializerDeclSyntax) -> SyntaxVisitorContinueKind {
+      asyncContexts.append(node.signature.effectSpecifiers?.asyncSpecifier != nil)
+      return .visitChildren
+    }
+
+    override func visitPost(_ node: InitializerDeclSyntax) {
+      asyncContexts.removeLast()
+    }
+
+    override func visit(_ node: AccessorDeclSyntax) -> SyntaxVisitorContinueKind {
+      asyncContexts.append(node.effectSpecifiers?.asyncSpecifier != nil)
+      return .visitChildren
+    }
+
+    override func visitPost(_ node: AccessorDeclSyntax) {
+      asyncContexts.removeLast()
+    }
+
     override func visit(_ node: FunctionCallExprSyntax) -> SyntaxVisitorContinueKind {
-      if node.isTask {
+      if node.startsAsyncContext {
         asyncContexts.append(true)
       } else if asyncContexts.last == true, node.isGCDDispatch {
         let location = node.startLocation(converter: locations)
@@ -40,7 +58,7 @@ struct GCDInAsyncRule: Rule {
     }
 
     override func visitPost(_ node: FunctionCallExprSyntax) {
-      if node.isTask {
+      if node.startsAsyncContext {
         asyncContexts.removeLast()
       }
     }
@@ -48,8 +66,9 @@ struct GCDInAsyncRule: Rule {
 }
 
 extension FunctionCallExprSyntax {
-  fileprivate var isTask: Bool {
+  fileprivate var startsAsyncContext: Bool {
     ["Task", "Task.detached"].contains(calledExpression.trimmedDescription)
+      || calledExpression.as(MemberAccessExprSyntax.self)?.declName.baseName.text == "task"
   }
 
   fileprivate var isGCDDispatch: Bool {
