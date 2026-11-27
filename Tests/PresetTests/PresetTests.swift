@@ -109,4 +109,71 @@ import Testing
 
     #expect(findings.isEmpty)
   }
+
+  @Test(
+    "NavigationView, foregroundColor, cornerRadius and ObservableObject should be reported as superseded SwiftUI APIs",
+    arguments: [
+      "let view = NavigationView { EmptyView() }\n",
+      "let view = Text(\"a\").foregroundColor(.red)\n",
+      "let view = Text(\"a\").cornerRadius(4)\n",
+      "final class Model: ObservableObject {\n  var value = 0\n}\n",
+    ]
+  )
+  func navigationViewForegroundColorCornerRadiusAndObservableObjectShouldBeReportedAsSupersededSwiftUIAPIs(
+    source: String
+  ) throws {
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings == [Finding(rule: "superseded_swiftui_api", line: 1)])
+  }
+
+  @Test("idiomatic Swift without slop should produce no finding")
+  func idiomaticSwiftWithoutSlopShouldProduceNoFinding() throws {
+    let source = """
+      import Observation
+      import SwiftUI
+
+      @Observable
+      final class Counter {
+        var value = 0
+      }
+
+      struct CounterView: View {
+        let counter: Counter
+
+        var body: some View {
+          NavigationStack {
+            Text("\\(counter.value)").foregroundStyle(.red)
+          }
+        }
+      }
+
+      func fetch() async throws -> Int {
+        try await Task.sleep(for: .seconds(1))
+        return 1
+      }
+
+      func start() {
+        Task {
+          do {
+            _ = try await fetch()
+          } catch {
+            handle(error)
+          }
+        }
+      }
+
+      func handle(_ error: Error) {
+        guard let message = Optional(error.localizedDescription) else { return }
+        _ = message
+      }
+
+      nonisolated(unsafe) var counter = 0  // SAFETY: written once at launch
+
+      """
+
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings.isEmpty)
+  }
 }
