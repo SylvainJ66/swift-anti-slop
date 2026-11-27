@@ -38,4 +38,17 @@ import Testing
 
     #expect(findings == [Finding(rule: "no_empty_block", line: 5)])
   }
+
+  @Test("a force unwrap should be reported")
+  func aForceUnwrapShouldBeReported() throws {
+    let source = """
+      let value: Int? = nil
+      let unwrapped = value!
+
+      """
+
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings == [Finding(rule: "force_unwrapping", line: 2)])
+  }
 }

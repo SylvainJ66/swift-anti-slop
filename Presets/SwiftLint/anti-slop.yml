@@ -1,4 +1,5 @@
 opt_in_rules:
+  - force_unwrapping
   - no_empty_block
 
 custom_rules:
