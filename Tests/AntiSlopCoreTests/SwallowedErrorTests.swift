@@ -22,6 +22,28 @@ import Testing
   }
 
   @Test(
+    "a catch block that only calls debugPrint, dump or NSLog should be reported as a swallowed error",
+    arguments: ["debugPrint(error)", "dump(error)", "NSLog(\"%@\", \"\\(error)\")"]
+  )
+  func aCatchBlockThatOnlyCallsDebugPrintDumpOrNSLogShouldBeReportedAsASwallowedError(call: String) {
+    let source = """
+      do {
+        try work()
+      } catch {
+        \(call)
+      }
+
+      """
+
+    let findings = lint(source: source)
+
+    #expect(
+      findings == [
+        Finding(rule: .swallowedError, line: 3, column: 3, message: "The catch block only prints the error")
+      ])
+  }
+
+  @Test(
     "a catch block that only returns a default value should be reported as a swallowed error",
     arguments: ["nil", "[]", "[:]", "\"\"", "false", "0"]
   )

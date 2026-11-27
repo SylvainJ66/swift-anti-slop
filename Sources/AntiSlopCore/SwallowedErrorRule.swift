@@ -65,6 +65,6 @@ extension SequenceExprSyntax {
 extension CodeBlockItemSyntax.Item {
   fileprivate var isPrintCall: Bool {
     let name = self.as(ExprSyntax.self)?.as(FunctionCallExprSyntax.self)?.calledExpression.trimmedDescription
-    return name == "print"
+    return ["print", "debugPrint", "dump", "NSLog"].contains(name)
   }
 }
