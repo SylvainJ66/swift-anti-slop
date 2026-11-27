@@ -1,0 +1,29 @@
+import Foundation
+import Testing
+
+@Suite struct CLITests {
+  @Test("the command-line tool should print each finding as path:line:column: warning: message [rule] and exit with status 1")
+  func theCommandLineToolShouldPrintEachFindingAsPathLineColumnWarningMessageRuleAndExitWithStatus1() throws {
+    let source = """
+      do {
+        try work()
+      } catch {
+        print(error)
+      }
+
+      """
+
+    let result = try CLIRunner.withTemporaryDirectory { directory in
+      let file = directory.appendingPathComponent("Bad.swift")
+      try source.write(to: file, atomically: true, encoding: .utf8)
+      let result = try CLIRunner.run(arguments: [file.path])
+      return CLIResult(output: result.output.replacingOccurrences(of: file.path, with: "Bad.swift"), status: result.status)
+    }
+
+    #expect(
+      result
+        == CLIResult(
+          output: "Bad.swift:3:3: warning: The catch block only prints the error [swallowed_error]\n",
+          status: 1))
+  }
+}
