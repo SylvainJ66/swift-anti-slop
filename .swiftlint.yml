@@ -1,0 +1,3 @@
+# swift-format owns formatting and adds trailing commas.
+disabled_rules:
+  - trailing_comma
