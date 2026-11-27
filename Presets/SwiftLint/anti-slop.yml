@@ -1,0 +1,8 @@
+opt_in_rules: []
+
+custom_rules:
+  debug_leftover:
+    name: "Debug leftover"
+    regex: '(?<![.\w])(print|debugPrint|dump|NSLog)\('
+    message: "Remove the debug call; use a logger if the output matters."
+    severity: warning

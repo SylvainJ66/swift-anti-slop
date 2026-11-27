@@ -1,0 +1,15 @@
+import Testing
+
+@Suite struct PresetTests {
+  @Test(
+    "print, debugPrint, dump and NSLog calls should be reported as debug leftovers",
+    arguments: ["print(\"x\")", "debugPrint(\"x\")", "dump(\"x\")", "NSLog(\"x\")"]
+  )
+  func printDebugPrintDumpAndNSLogCallsShouldBeReportedAsDebugLeftovers(call: String) throws {
+    let source = "import Foundation\n\n\(call)\n"
+
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings == [Finding(rule: "debug_leftover", line: 3)])
+  }
+}
