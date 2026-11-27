@@ -74,7 +74,7 @@ extension String {
 
   fileprivate var contentWords: Set<String> {
     let stopWords: Set<String> = ["a", "an", "the", "to", "of", "for", "and", "in", "on", "is", "it", "this", "that", "with", "we", "then"]
-    return Set(String(dropFirst(2)).words).subtracting(stopWords)
+    return Set(String(dropFirst(2)).words.filter { $0.count > 1 }).subtracting(stopWords)
   }
 
   fileprivate var words: [String] {

@@ -102,4 +102,17 @@ import Testing
 
     #expect(findings.isEmpty)
   }
+
+  @Test("single-letter words in a comment should not count toward a paraphrase of the next line")
+  func singleLetterWordsInACommentShouldNotCountTowardAParaphraseOfTheNextLine() {
+    let source = """
+      // [pP][+-]?[0-9][0-9_]*
+      let pConsumed = advance(matching: "p", "P")
+
+      """
+
+    let findings = lint(source: source)
+
+    #expect(findings.isEmpty)
+  }
 }
