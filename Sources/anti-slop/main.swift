@@ -6,8 +6,16 @@ func swiftFiles(under path: String) -> [String] {
   guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue,
     let entries = FileManager.default.enumerator(atPath: path)
   else { return [path] }
-  let relativePaths = entries.compactMap { $0 as? String }.filter { $0.hasSuffix(".swift") }
-  return relativePaths.sorted().map { "\(path)/\($0)" }
+  var files: [String] = []
+  while let entry = entries.nextObject() as? String {
+    let name = (entry as NSString).lastPathComponent
+    if name.hasPrefix(".") {
+      entries.skipDescendants()
+    } else if name.hasSuffix(".swift") {
+      files.append("\(path)/\(entry)")
+    }
+  }
+  return files.sorted()
 }
 
 var foundSomething = false

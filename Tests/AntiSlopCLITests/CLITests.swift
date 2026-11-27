@@ -64,4 +64,25 @@ import Testing
             """,
           status: 1))
   }
+
+  @Test("the command-line tool should skip hidden files and folders beneath a directory argument")
+  func theCommandLineToolShouldSkipHiddenFilesAndFoldersBeneathADirectoryArgument() throws {
+    let source = "let value = try? load() ?? 0\n"
+
+    let result = try CLIRunner.withTemporaryDirectory { directory in
+      let checkouts = directory.appendingPathComponent(".build/checkouts")
+      try FileManager.default.createDirectory(at: checkouts, withIntermediateDirectories: true)
+      try source.write(to: checkouts.appendingPathComponent("Dependency.swift"), atomically: true, encoding: .utf8)
+      try source.write(to: directory.appendingPathComponent(".Hidden.swift"), atomically: true, encoding: .utf8)
+      try source.write(to: directory.appendingPathComponent("A.swift"), atomically: true, encoding: .utf8)
+      let result = try CLIRunner.run(arguments: [directory.path])
+      return CLIResult(output: result.output.replacingOccurrences(of: directory.path, with: "dir"), status: result.status)
+    }
+
+    #expect(
+      result
+        == CLIResult(
+          output: "dir/A.swift:1:13: warning: The try? falls back to a default value [swallowed_error]\n",
+          status: 1))
+  }
 }
