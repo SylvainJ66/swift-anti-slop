@@ -38,4 +38,54 @@ import Testing
         Finding(rule: .narrativeComment, line: 2, column: 1, message: "The comment paraphrases the next line")
       ])
   }
+
+  @Test("a comment of eight words that paraphrases the next line should be reported as a narrative comment")
+  func aCommentOfEightWordsThatParaphrasesTheNextLineShouldBeReportedAsANarrativeComment() {
+    let source = """
+      // Load user data now please again later today
+      let userData = loadUserDataNowPleaseAgainLaterToday()
+
+      """
+
+    let findings = lint(source: source)
+
+    #expect(
+      findings == [
+        Finding(rule: .narrativeComment, line: 1, column: 1, message: "The comment paraphrases the next line")
+      ])
+  }
+
+  @Test(
+    "doc comments, MARK comments and SAFETY comments should not be reported as narrative comments",
+    arguments: [
+      "/// Step 1: load the data\nlet userData = loadUserData()\n",
+      "/// Load the user data\nlet userData = loadUserData()\n",
+      "/** 1. Load the user data */\nlet userData = loadUserData()\n",
+      "// MARK: Load the user data\nlet markLoadUserData = 1\n",
+      "// MARK: - 1. Load\nlet markLoad = 1\n",
+      "// SAFETY: pointer is valid\nlet safetyPointerValid = 1\n",
+      "// SAFETY: Step 1 holds\nlet safetyHolds = 1\n",
+    ]
+  )
+  func docCommentsMARKCommentsAndSAFETYCommentsShouldNotBeReportedAsNarrativeComments(source: String) {
+    let findings = lint(source: source)
+
+    #expect(findings.isEmpty)
+  }
+
+  @Test(
+    "a comment that adds information should not be reported as a narrative comment",
+    arguments: [
+      "// Retry because the server flakes\nlet userData = loadUserData()\n",
+      "// Load the user data\n\nlet userData = loadUserData()\n",
+      "// Load user data now please then again later today\nlet userData = loadUserDataNowPleaseAgainLaterToday()\n",
+      "// the\nlet the = 1\n",
+      "// Load the user data\n",
+    ]
+  )
+  func aCommentThatAddsInformationShouldNotBeReportedAsANarrativeComment(source: String) {
+    let findings = lint(source: source)
+
+    #expect(findings.isEmpty)
+  }
 }

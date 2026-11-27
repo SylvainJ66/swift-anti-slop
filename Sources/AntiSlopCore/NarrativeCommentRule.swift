@@ -43,11 +43,14 @@ struct NarrativeCommentRule: Rule {
     }
 
     func message(for comment: Comment) -> String? {
+      if comment.text.isAnnotation {
+        return nil
+      }
       if comment.text.isStepNumbered {
         return "The comment narrates a step"
       }
       let commentWords = comment.text.contentWords
-      if !commentWords.isEmpty, commentWords.isSubset(of: wordsByLine[comment.line + 1] ?? []) {
+      if comment.text.wordCount <= 8, !commentWords.isEmpty, commentWords.isSubset(of: wordsByLine[comment.line + 1] ?? []) {
         return "The comment paraphrases the next line"
       }
       return nil
@@ -58,6 +61,15 @@ struct NarrativeCommentRule: Rule {
 extension String {
   fileprivate var isStepNumbered: Bool {
     dropFirst(2).prefixMatch(of: /\s*(?:step\s*)?\d+\s*[.):-]/.ignoresCase()) != nil
+  }
+
+  fileprivate var isAnnotation: Bool {
+    let body = dropFirst(2).drop(while: \.isWhitespace)
+    return body.hasPrefix("MARK:") || body.hasPrefix("SAFETY:")
+  }
+
+  fileprivate var wordCount: Int {
+    String(dropFirst(2)).words.count
   }
 
   fileprivate var contentWords: Set<String> {
