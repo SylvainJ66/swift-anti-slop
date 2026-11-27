@@ -65,4 +65,18 @@ import Testing
 
     #expect(findings == [Finding(rule: "unhandled_throwing_task", line: 1)])
   }
+
+  @Test("an async function that never awaits should be reported")
+  func anAsyncFunctionThatNeverAwaitsShouldBeReported() throws {
+    let source = """
+      func load() async -> Int {
+        1
+      }
+
+      """
+
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings == [Finding(rule: "async_without_await", line: 1)])
+  }
 }
