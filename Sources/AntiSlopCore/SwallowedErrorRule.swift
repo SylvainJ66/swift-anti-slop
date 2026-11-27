@@ -21,9 +21,9 @@ struct SwallowedErrorRule: Rule {
       return .visitChildren
     }
 
-    override func visit(_ node: TryExprSyntax) -> SyntaxVisitorContinueKind {
-      if let sequence = node.expression.as(SequenceExprSyntax.self), sequence.fallsBackToDefaultValue {
-        report(at: node.tryKeyword, message: "The try? falls back to a default value")
+    override func visit(_ node: SequenceExprSyntax) -> SyntaxVisitorContinueKind {
+      if let attempt = node.elements.first?.as(TryExprSyntax.self), node.elements.last?.isDefaultValue == true {
+        report(at: attempt.tryKeyword, message: "The try? falls back to a default value")
       }
       return .visitChildren
     }
@@ -42,11 +42,5 @@ struct SwallowedErrorRule: Rule {
       findings.append(
         Finding(rule: .swallowedError, line: location.line, column: location.column, message: message))
     }
-  }
-}
-
-extension SequenceExprSyntax {
-  fileprivate var fallsBackToDefaultValue: Bool {
-    elements.last?.isDefaultValue ?? false
   }
 }
