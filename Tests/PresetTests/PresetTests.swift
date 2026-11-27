@@ -79,4 +79,34 @@ import Testing
 
     #expect(findings == [Finding(rule: "async_without_await", line: 1)])
   }
+
+  @Test(
+    "an unchecked Sendable conformance or a nonisolated(unsafe) declaration without a SAFETY comment should be reported",
+    arguments: [
+      "final class Box: @unchecked Sendable {\n  var value = 0\n}\n",
+      "nonisolated(unsafe) var counter = 0\n",
+    ]
+  )
+  func anUncheckedSendableConformanceOrANonisolatedUnsafeDeclarationWithoutASafetyCommentShouldBeReported(
+    source: String
+  ) throws {
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings == [Finding(rule: "unsafe_concurrency_without_safety", line: 1)])
+  }
+
+  @Test(
+    "an unchecked Sendable conformance or a nonisolated(unsafe) declaration with a SAFETY comment on the same line should not be reported",
+    arguments: [
+      "final class Box: @unchecked Sendable {  // SAFETY: guarded by a lock\n  var value = 0\n}\n",
+      "nonisolated(unsafe) var counter = 0  // SAFETY: written once at launch\n",
+    ]
+  )
+  func anUncheckedSendableConformanceOrANonisolatedUnsafeDeclarationWithASafetyCommentOnTheSameLineShouldNotBeReported(
+    source: String
+  ) throws {
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings.isEmpty)
+  }
 }

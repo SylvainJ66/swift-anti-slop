@@ -11,3 +11,9 @@ custom_rules:
     message: "Remove the debug call; use a logger if the output matters."
     match_kinds: identifier
     severity: warning
+
+  unsafe_concurrency_without_safety:
+    name: "Unsafe concurrency without SAFETY comment"
+    regex: '(@unchecked\s+Sendable|nonisolated\(unsafe\))(?![^\n]*//\s*SAFETY)'
+    message: "Explain why this is safe with a `// SAFETY:` comment on the same line."
+    severity: warning
