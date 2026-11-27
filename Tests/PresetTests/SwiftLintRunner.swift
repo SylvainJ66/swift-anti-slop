@@ -8,12 +8,17 @@ struct Finding: Equatable, CustomStringConvertible {
   var description: String { "\(rule)@\(line)" }
 }
 
-enum SwiftLintRunner {
-  private struct Violation: Decodable {
-    let rule_id: String
-    let line: Int
-  }
+private struct Violation: Decodable {
+  let ruleId: String
+  let line: Int
 
+  enum CodingKeys: String, CodingKey {
+    case ruleId = "rule_id"
+    case line
+  }
+}
+
+enum SwiftLintRunner {
   private static let presetPath = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()
     .deletingLastPathComponent()
@@ -46,6 +51,6 @@ enum SwiftLintRunner {
       return []
     }
     return try JSONDecoder().decode([Violation].self, from: data)
-      .map { Finding(rule: $0.rule_id, line: $0.line) }
+      .map { Finding(rule: $0.ruleId, line: $0.line) }
   }
 }

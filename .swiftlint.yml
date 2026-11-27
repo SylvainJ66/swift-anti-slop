@@ -1,3 +1,6 @@
 # swift-format owns formatting and adds trailing commas.
 disabled_rules:
   - trailing_comma
+
+# Test names are the criterion sentences in camelCase and run long.
+line_length: 160
