@@ -26,4 +26,17 @@ import Testing
           output: "Bad.swift:3:3: warning: The catch block only prints the error [swallowed_error]\n",
           status: 1))
   }
+
+  @Test("the command-line tool should print nothing and exit with status 0 when no file has a finding")
+  func theCommandLineToolShouldPrintNothingAndExitWithStatus0WhenNoFileHasAFinding() throws {
+    let source = "let answer = 42\n"
+
+    let result = try CLIRunner.withTemporaryDirectory { directory in
+      let file = directory.appendingPathComponent("Good.swift")
+      try source.write(to: file, atomically: true, encoding: .utf8)
+      return try CLIRunner.run(arguments: [file.path])
+    }
+
+    #expect(result == CLIResult(output: "", status: 0))
+  }
 }
