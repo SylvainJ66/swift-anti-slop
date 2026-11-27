@@ -51,4 +51,18 @@ import Testing
 
     #expect(findings == [Finding(rule: "force_unwrapping", line: 2)])
   }
+
+  @Test("a Task whose throwing body has no catch should be reported")
+  func aTaskWhoseThrowingBodyHasNoCatchShouldBeReported() throws {
+    let source = """
+      Task {
+        try await Task.sleep(for: .seconds(1))
+      }
+
+      """
+
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings == [Finding(rule: "unhandled_throwing_task", line: 1)])
+  }
 }
