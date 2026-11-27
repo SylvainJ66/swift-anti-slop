@@ -5,7 +5,7 @@ protocol Rule: Sendable {
   func findings(in tree: SourceFileSyntax, locations: SourceLocationConverter) -> [Finding]
 }
 
-let rules: [any Rule] = [SwallowedErrorRule(), NarrativeCommentRule()]
+let rules: [any Rule] = [SwallowedErrorRule(), NarrativeCommentRule(), GCDInAsyncRule()]
 
 public func lint(source: String) -> [Finding] {
   let tree = Parser.parse(source: source)
