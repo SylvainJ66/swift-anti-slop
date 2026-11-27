@@ -21,4 +21,21 @@ import Testing
 
     #expect(findings.isEmpty)
   }
+
+  @Test("an empty catch block should be reported")
+  func anEmptyCatchBlockShouldBeReported() throws {
+    let source = """
+      import Foundation
+
+      do {
+        _ = try Data(contentsOf: URL(fileURLWithPath: "a"))
+      } catch {
+      }
+
+      """
+
+    let findings = try SwiftLintRunner.lint(source)
+
+    #expect(findings == [Finding(rule: "no_empty_block", line: 5)])
+  }
 }
