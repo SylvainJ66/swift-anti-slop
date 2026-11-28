@@ -1,82 +1,61 @@
 # swift-anti-slop
 
-A linter that reports the patterns AI-generated Swift code tends to leave behind.
+A linter for Swift that reports the patterns AI-generated code tends to leave behind.
 
-## What anti-slop means
+## What is slop?
 
-"Slop" is code that compiles and often passes its tests, but carries the habits of a language model rather than the intent of its author. Typical signs in Swift:
+Slop is code that compiles, and often passes its tests, but shows the habits of a language model instead of the intent of its author. In Swift, it looks like this:
 
-- An error caught and only printed, or replaced with `nil` or `0`, so the failure disappears.
-- Comments that narrate each step (`// Step 1: load the data`) or repeat the next line (`// load the user` above `loadUser()`).
-- `print` calls left in production code.
-- Force unwraps, empty `catch` blocks, and `async` functions that never await.
-- `DispatchQueue` calls inside `async` code, mixing two concurrency models.
-- APIs that SwiftUI has replaced, such as `NavigationView` or `ObservableObject`.
+- An error is caught and only printed, or replaced with `nil` or `0`, so the failure disappears.
+- A comment narrates each step (`// Step 1: load the data`) or repeats the next line (`// load the user` above `loadUser()`).
+- A `print` call is left in production code.
+- A force unwrap, an empty `catch` block, or an `async` function that never awaits.
+- A `DispatchQueue` call inside `async` code, which mixes two concurrency models.
+- An API that SwiftUI has replaced, such as `NavigationView` or `ObservableObject`.
 - `@unchecked Sendable` or `nonisolated(unsafe)` with no explanation of why it is safe.
 
-An anti-slop linter finds these patterns automatically, so a reviewer does not have to. Similar tools exist for other languages, for example [anti-slop](https://github.com/dmmulroy/anti-slop) for TypeScript. This project does the same for Swift.
+This linter finds these patterns, so a reviewer does not have to. Similar tools exist for other languages, such as [anti-slop](https://github.com/dmmulroy/anti-slop) for TypeScript.
 
-## Method
+## What this repository contains
 
-The project has two parts. Each part catches what the other cannot.
+The linter has two parts, because some patterns are visible in the text of the code and others need its structure.
 
-### 1. A SwiftLint preset
+| Part | What it is | What it catches |
+|---|---|---|
+| SwiftLint preset | A configuration file for [SwiftLint](https://github.com/realm/SwiftLint): `Presets/SwiftLint/anti-slop.yml` | Patterns visible in the text, such as a `print` call or a force unwrap |
+| `anti-slop` tool | A command-line tool that parses each file with [SwiftSyntax](https://github.com/swiftlang/swift-syntax) | Patterns that need the structure, such as a `catch` block whose only statement prints the error |
 
-`Presets/SwiftLint/anti-slop.yml` handles patterns that are visible in the text of the code. It turns on five built-in SwiftLint rules that are off by default: `force_unwrapping`, `no_empty_block`, `unhandled_throwing_task`, `async_without_await`, and `unused_parameter`. It also adds three rules based on regular expressions:
-
-| Rule | Reports |
-|---|---|
-| `debug_leftover` | `print`, `debugPrint`, `dump`, and `NSLog` calls |
-| `unsafe_concurrency_without_safety` | `@unchecked Sendable` and `nonisolated(unsafe)` without a `// SAFETY:` comment on the same line |
-| `superseded_swiftui_api` | `NavigationView`, `ObservableObject`, `.foregroundColor(`, and `.cornerRadius(` |
-
-`debug_leftover` ignores calls inside comments and strings. The other two rules ignore mentions inside comments. `superseded_swiftui_api` assumes iOS 17 or macOS 14 and later.
-
-### 2. The `anti-slop` tool
-
-Some patterns depend on the structure of the code, not only its text. A regular expression cannot tell whether a `catch` block does anything else, or whether a call is inside an `async` function. The `anti-slop` tool parses each file with [SwiftSyntax](https://github.com/swiftlang/swift-syntax) and inspects the syntax tree.
-
-| Rule | Reports |
-|---|---|
-| `swallowed_error` | A `catch` block whose only statement prints the error (`print`, `debugPrint`, `dump`, `NSLog`) or returns a default value (`nil`, `[]`, `[:]`, `""`, `false`, `0`). Also `try? … ?? <default value>`. |
-| `narrative_comment` | A comment that numbers a step (`// 2. prepare things`), or a comment of 8 words or fewer whose words all appear in the identifiers of the next line. |
-| `gcd_in_async` | `DispatchQueue….async`, `.sync`, or `.asyncAfter` inside an `async` function, initializer, or accessor, a `Task`, or a SwiftUI `.task` modifier. |
-
-The tool skips doc comments (`///`), `// MARK:` comments, and `// SAFETY:` comments.
-
-### Principles
-
-- **Precision over coverage.** A linter that reports correct code gets disabled. When a rule must choose, it misses a case rather than reports correct code. For example, `// Increment the counter` above `counter += 1` is not reported, because recognizing it would require guessing that "increment" means `+=`.
-- **Measured on real code.** The rules were run on the 321 source files of swift-syntax 604.0.0, which people wrote by hand, and a sample of the findings was checked for false positives. That check led to the rule that ignores single-letter words in `narrative_comment`.
-- **Each rule starts from a test.** A rule is added only after a test that describes the expected behavior has failed. The rules have 100 % line and region coverage. Every mutant that [Muter](https://github.com/muter-mutation-testing/muter) creates fails at least one test. A mutant is a copy of the code with one small change, such as `==` replaced by `!=`.
+Both parts only read your code. They do not run it or its tests.
 
 ## Usage
 
-Requirements: Swift 6 and macOS 13 or later. The preset needs [SwiftLint](https://github.com/realm/SwiftLint).
+Requirements: Swift 6 and macOS 13 or later. The preset also needs SwiftLint.
 
-### Run the SwiftLint preset
+### SwiftLint preset
 
-Use the preset alongside your own SwiftLint configuration:
+Add the preset next to your own SwiftLint configuration:
 
 ```sh
 swiftlint lint --config .swiftlint.yml --config path/to/anti-slop.yml
 ```
 
-Or inherit from the preset in your `.swiftlint.yml`:
+Or inherit from it in your `.swiftlint.yml`:
 
 ```yaml
 parent_config: path/to/anti-slop.yml
 ```
 
-Every preset rule is a warning. `swiftlint --strict` turns warnings into errors.
+Every preset rule is a warning. To make them errors, run `swiftlint --strict`.
 
-### Run the `anti-slop` tool
+### `anti-slop` tool
+
+From this repository, run the tool on a file or a directory:
 
 ```sh
-swift run anti-slop Sources
+swift run anti-slop path/to/Sources
 ```
 
-The tool checks each file you pass. For a directory, it checks every `.swift` file inside it and skips hidden files and folders such as `.build`. It prints one line per finding:
+For a directory, the tool checks every `.swift` file inside it. It skips hidden files and folders, such as `.build`. It prints one line per finding:
 
 ```text
 Sources/App/Loader.swift:12:7: warning: The catch block only prints the error [swallowed_error]
@@ -87,6 +66,44 @@ Sources/App/Loader.swift:12:7: warning: The catch block only prints the error [s
 | 0 | No finding |
 | 1 | At least one finding |
 | 2 | A path could not be read. The error is printed on standard error. |
+
+## Rules
+
+### SwiftLint preset
+
+The preset turns on five SwiftLint rules that are off by default: `force_unwrapping`, `no_empty_block`, `unhandled_throwing_task`, `async_without_await`, and `unused_parameter`. It adds three rules of its own:
+
+| Rule | Reports |
+|---|---|
+| `debug_leftover` | `print`, `debugPrint`, `dump`, and `NSLog` calls. Calls inside comments and strings are ignored. |
+| `unsafe_concurrency_without_safety` | `@unchecked Sendable` and `nonisolated(unsafe)` without a `// SAFETY:` comment on the same line |
+| `superseded_swiftui_api` | `NavigationView`, `ObservableObject`, `.foregroundColor(`, and `.cornerRadius(`. This rule assumes iOS 17 or macOS 14 and later. On an older target, add `disabled_rules: [superseded_swiftui_api]`. |
+
+### `anti-slop` tool
+
+| Rule | Reports |
+|---|---|
+| `swallowed_error` | A `catch` block whose only statement prints the error (`print`, `debugPrint`, `dump`, `NSLog`) or returns a default value (`nil`, `[]`, `[:]`, `""`, `false`, `0`). Also `try? … ?? <default value>`. |
+| `narrative_comment` | A comment that numbers a step, such as `// 2. prepare things`. Also a comment of 8 words or fewer whose words all appear in the names on the next line. Doc comments (`///`), `// MARK:`, and `// SAFETY:` comments are ignored. |
+| `gcd_in_async` | `DispatchQueue….async`, `.sync`, or `.asyncAfter` inside an `async` function, initializer, or accessor, a `Task`, or a SwiftUI `.task` modifier |
+
+## Limits
+
+A linter that reports correct code gets turned off. When a rule has to choose, it misses a case instead of reporting correct code.
+
+- `narrative_comment` does not report `// Increment the counter` above `counter += 1`. Catching it would require guessing that "increment" means `+=`.
+- `gcd_in_async` does not treat async closures, such as `{ () async in }`, or `withTaskGroup` bodies as async code.
+- `swallowed_error` does not report a `catch` block that only calls `Logger` or `os_log`.
+
+The rules were run on the 321 source files of swift-syntax 604.0.0, which people wrote by hand. A sample of the findings was checked for false positives.
+
+## How the linter itself is tested
+
+This section is about the development of the linter, not about what it checks in your code.
+
+- Each rule starts from a test that fails before the rule exists.
+- The tests cover 100 % of the lines and regions of the rules in `Sources/AntiSlopCore`.
+- The tests also pass a mutation test with [Muter](https://github.com/muter-mutation-testing/muter), with a score of 100 %. Muter makes small changes to the rules, such as replacing `==` with `!=`, and runs the tests after each change. A score of 100 % means the tests failed after every change, so they would catch that kind of bug.
 
 ## License
 
